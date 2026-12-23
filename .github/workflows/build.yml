@@ -1,0 +1,41 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Maarechet.xcodeproj -scheme Maarechet -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tail -60
+      - name: Run in simulator
+        run: |
+          mkdir -p shots
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/Maarechet.app
+          shot() { n=$1; shift; xcrun simctl terminate "$DEVICE" com.hakelim.maarechet || true; xcrun simctl launch "$DEVICE" com.hakelim.maarechet "$@"; sleep ${WAIT:-7}; xcrun simctl io "$DEVICE" screenshot shots/$n.png; }
+          WAIT=20 shot 1 -demo YES
+          shot 2 -demo YES -seenGuide YES
+          shot 3 -demo YES -seenGuide YES -shot week
+          shot 4 -demo YES -seenGuide YES
+          shot 5 -demo YES -seenGuide YES -shot cell
+          shot 6 -demo YES -seenGuide YES -shot settings
+          shot 7 -seenGuide YES -shot week
+          xcrun simctl ui "$DEVICE" appearance dark
+          shot 8 -demo YES -seenGuide YES -shot week
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
