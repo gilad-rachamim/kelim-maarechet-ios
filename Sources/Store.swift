@@ -67,7 +67,8 @@ final class Store: ObservableObject {
 
     func color(_ subject: String) -> Color {
         if let m = data.markers[subject], Marker.colors.indices.contains(m) { return Marker.colors[m] }
-        let sum = subject.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        // מקצוע מהרשימה מקבל צבע לפי מקומו, כדי שהצבעים יתפזרו
+        let sum = subjects.firstIndex(of: subject) ?? subject.unicodeScalars.reduce(0) { $0 + Int($1.value) }
         return Marker.colors[sum % Marker.colors.count]
     }
 
