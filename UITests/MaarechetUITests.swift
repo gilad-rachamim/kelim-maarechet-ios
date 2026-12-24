@@ -91,7 +91,8 @@ final class MaarechetUITests: XCTestCase {
 
     private let names = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"]
 
-    private func cellName(_ day: String, _ n: Int, _ text: String) -> String { "יום \(day), שיעור \(n): \(text)" }
+    // SwiftUI עוטף ערכים משורשרים בתווי בידוד כיווניות (U+2068, U+2069)
+    private func cellName(_ day: String, _ n: Int, _ text: String) -> String { "יום \u{2068}\(day)\u{2069}, שיעור \(n): \u{2068}\(text)\u{2069}" }
 
     private func week() { tap("כל השבוע") }
 
