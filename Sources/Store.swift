@@ -72,6 +72,9 @@ final class Store: ObservableObject {
         return Marker.colors[sum % Marker.colors.count]
     }
 
+    /// רווח שנשאר אחרי ההקלדה לא מפריד בין הצבע למקצוע שבתא
+    func setMarker(_ i: Int, for subject: String) { data.markers[subject.trimmingCharacters(in: .whitespaces)] = i }
+
     func addSheet() {
         guard data.sheets.count < 8 else { return }
         data.sheets.append(Sheet())
