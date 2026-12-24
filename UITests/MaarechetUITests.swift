@@ -114,6 +114,19 @@ final class MaarechetUITests: XCTestCase {
         box.typeText(text)
     }
 
+    /// צילומי חנות עם נתוני ההדגמה
+    func testStoreShots() {
+        app.launchArguments = ["-demo", "YES", "-seenGuide", "YES"]
+        app.launch()
+        week()
+        shot("s1-week")
+        goTo("ראשון")
+        shot("s2-day")
+        week()
+        tapContaining("שיעור 2: \u{2068}חשבון")
+        shot("s3-editor")
+    }
+
     func testGuideOnceOnly() {
         launch(skipGuide: false)
         audit("0-guide")
