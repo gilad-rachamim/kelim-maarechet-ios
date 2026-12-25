@@ -211,9 +211,9 @@ struct CellEditor: View {
                     Section("צבע המרקר של \(text)") {
                         HStack {
                             ForEach(Marker.colors.indices, id: \.self) { i in
-                                Button { store.data.markers[text] = i } label: {
+                                Button { store.setMarker(i, for: text) } label: {
                                     Circle().fill(Marker.colors[i]).frame(width: 36, height: 36)
-                                        .overlay { if store.color(text) == Marker.colors[i] { Image(systemName: "checkmark").foregroundStyle(.black) } }
+                                        .overlay { if store.color(text.trimmingCharacters(in: .whitespaces)) == Marker.colors[i] { Image(systemName: "checkmark").foregroundStyle(.black) } }
                                 }
                                 .buttonStyle(.plain).accessibilityLabel(Marker.names[i]).frame(maxWidth: .infinity)
                             }

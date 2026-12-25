@@ -52,6 +52,14 @@ struct Highlight: View {
 struct MaarechetApp: App {
     @StateObject private var store = Store()
     @Environment(\.scenePhase) private var phase
+    #if DEBUG
+    // בדיקות UI: מתחילים ממצב נקי
+    init() {
+        guard ProcessInfo.processInfo.environment["UITEST_RESET"] == "1", let id = Bundle.main.bundleIdentifier else { return }
+        UserDefaults.standard.removePersistentDomain(forName: id)
+    }
+    #endif
+
     var body: some Scene {
         WindowGroup {
             RootView()
